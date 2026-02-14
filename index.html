@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Result Management System</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Login Section -->
+    <div id="loginSection" class="login-container">
+      <h2>Student Result Management System</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Login As:</label>
+          <select id="userType">
+            <option value="admin">Administrator</option>
+            <option value="student">Student</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label id="usernameLabel">Username:</label>
+          <input type="text" id="username" required />
+        </div>
+        <div class="form-group">
+          <label>Password:</label>
+          <input type="password" id="password" required />
+        </div>
+        <button type="submit" class="btn">Login</button>
+      </form>
+      <div
+        style="
+          margin-top: 20px;
+          font-size: 12px;
+          color: #666;
+          text-align: center;
+        "
+      >
+        <p><strong>Default Admin:</strong> admin / admin123</p>
+        <p>
+          <strong>Students:</strong> Use your registration number and password
+        </p>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" style="display: none">
+      <div class="container">
+        <div class="header">
+          <h1>Bayero University Kano</h1>
+          <p>Result Management System - Administrator Panel</p>
+        </div>
+        <div class="dashboard">
+          <div class="nav-buttons">
+            <button class="btn btn-small" onclick="showSection('adminHome')">
+              Dashboard
+            </button>
+            <button
+              class="btn btn-small"
+              onclick="showSection('adminStudents')"
+            >
+              Manage Students
+            </button>
+            <button class="btn btn-small" onclick="showSection('adminResults')">
+              Manage Results
+            </button>
+            <button class="btn btn-small btn-secondary" onclick="logout()">
+              Logout
+            </button>
+          </div>
+
+          <!-- Message Area -->
+          <div id="messageArea"></div>
+
+          <!-- Dashboard Home -->
+          <div id="adminHome" class="admin-section">
+            <h2 style="color: #667eea; margin-bottom: 20px">
+              Dashboard Overview
+            </h2>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-value" id="totalStudents">0</div>
+                <div class="stat-label">Total Students</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="studentsWithResults">0</div>
+                <div class="stat-label">Students with Results</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="totalResults">0</div>
+                <div class="stat-label">Total Results Entries</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Management -->
+          <div id="adminStudents" class="admin-section" style="display: none">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 20px;
+              "
+            >
+              <h2 style="color: #667eea">Student Management</h2>
+              <button
+                class="btn btn-small btn-success"
+                onclick="showModal('addStudentModal')"
+              >
+                + Add Student
+              </button>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Reg Number</th>
+                    <th>Name</th>
+                    <th>Faculty</th>
+                    <th>Department</th>
+                    <th>Level</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 20px">
+                      Loading...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Result Management -->
+          <div id="adminResults" class="admin-section" style="display: none">
+            <h2 style="color: #667eea; margin-bottom: 20px">
+              Result Management
+            </h2>
+            <div class="form-group">
+              <label>Select Student:</label>
+              <select
+                id="studentSelectForResults"
+                onchange="loadStudentResults(this.value)"
+              >
+                <option value="">-- Select a student --</option>
+              </select>
+            </div>
+            <div id="selectedStudentResults" style="display: none">
+              <button
+                class="btn btn-small btn-success"
+                onclick="showModal('addResultModal')"
+                style="margin-bottom: 20px"
+              >
+                + Add Result for Semester
+              </button>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Semester</th>
+                      <th>Session</th>
+                      <th>Total Credit Units</th>
+                      <th>GPA</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="resultsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" style="display: none">
+      <div class="container">
+        <div class="header">
+          <h1>Bayero University Kano</h1>
+          <p>Result Management System - Student Portal</p>
+        </div>
+        <div class="dashboard">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 20px;
+            "
+          >
+            <div>
+              <h3 style="color: #667eea" id="studentWelcome">Welcome</h3>
+              <p style="color: #666; font-size: 14px" id="studentInfo"></p>
+            </div>
+            <button class="btn btn-small btn-secondary" onclick="logout()">
+              Logout
+            </button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="semestersCompleted">0</div>
+              <div class="stat-label">Semesters Completed</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="studentCGPA">0.000</div>
+              <div class="stat-label">Cumulative GPA</div>
+            </div>
+          </div>
+
+          <div id="studentResultsList">
+            <h3 style="color: #667eea; margin-top: 30px; margin-bottom: 15px">
+              My Results
+            </h3>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Semester</th>
+                    <th>Session</th>
+                    <th>Total Credit Units</th>
+                    <th>GPA</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentResultsTableBody">
+                  <tr>
+                    <td colspan="5" style="text-align: center; padding: 20px">
+                      Loading...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Result Detail View -->
+          <div id="studentResultDetail" style="display: none">
+            <!-- Will be populated by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal" style="display: none">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add New Student</h3>
+          <button class="close-btn" onclick="closeModal('addStudentModal')">
+            &times;
+          </button>
+        </div>
+        <form id="addStudentForm">
+          <div class="form-group">
+            <label>Full Name:</label>
+            <input type="text" name="name" required />
+          </div>
+          <div class="form-group">
+            <label>Registration Number:</label>
+            <input type="text" name="registrationNumber" required />
+          </div>
+          <div class="form-group">
+            <label>Faculty:</label>
+            <input type="text" name="faculty" required />
+          </div>
+          <div class="form-group">
+            <label>Department:</label>
+            <input type="text" name="department" required />
+          </div>
+          <div class="form-group">
+            <label>Level:</label>
+            <select name="level" required>
+              <option value="">Select Level</option>
+              <option value="100">100 Level</option>
+              <option value="200">200 Level</option>
+              <option value="300">300 Level</option>
+              <option value="400">400 Level</option>
+              <option value="500">500 Level</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Email (Optional):</label>
+            <input type="email" name="email" />
+          </div>
+          <div class="form-group">
+            <label>Phone (Optional):</label>
+            <input type="tel" name="phone" />
+          </div>
+          <div class="form-group">
+            <label>Default Password:</label>
+            <input type="password" name="password" required />
+          </div>
+          <button type="submit" class="btn">Add Student</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add Result Modal -->
+    <div id="addResultModal" class="modal" style="display: none">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add Semester Result</h3>
+          <button class="close-btn" onclick="closeModal('addResultModal')">
+            &times;
+          </button>
+        </div>
+        <form id="addResultForm">
+          <div class="form-group">
+            <label>Semester:</label>
+            <select name="semester" required>
+              <option value="">Select Semester</option>
+              <option value="First Semester">First Semester</option>
+              <option value="Second Semester">Second Semester</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Session:</label>
+            <input
+              type="text"
+              name="session"
+              placeholder="e.g., 2023/2024"
+              required
+            />
+          </div>
+          <h4 style="margin-top: 20px; margin-bottom: 10px; color: #667eea">
+            Courses
+          </h4>
+          <div id="coursesContainer">
+            <div
+              class="course-entry"
+              style="
+                border: 1px solid #e0e0e0;
+                padding: 15px;
+                margin-bottom: 10px;
+                border-radius: 5px;
+              "
+            >
+              <div class="input-group">
+                <input
+                  type="text"
+                  class="courseCode"
+                  placeholder="Course Code"
+                  required
+                />
+                <input
+                  type="text"
+                  class="courseTitle"
+                  placeholder="Course Title"
+                  required
+                />
+              </div>
+              <div class="input-group">
+                <input
+                  type="number"
+                  class="creditUnit"
+                  placeholder="Credit Unit"
+                  min="1"
+                  max="6"
+                  required
+                />
+                <input
+                  type="number"
+                  class="score"
+                  placeholder="Score (0-100)"
+                  min="0"
+                  max="100"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-small"
+            onclick="addCourseField()"
+          >
+            + Add Another Course
+          </button>
+          <button type="submit" class="btn" style="margin-top: 20px">
+            Calculate & Save Result
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script> -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
