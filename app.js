@@ -1,6 +1,6 @@
 // API Configuration
-const API_BASE_URL = 'http://localhost:5000/api';
-
+// const API_BASE_URL = 'http://localhost:5500/api';
+const API_BASE_URL = 'http://localhost:8080/api';
 // Global State
 let currentUser = null;
 let currentStudentId = null;
@@ -678,7 +678,6 @@ function backToResultsList() {
     document.getElementById('studentResultDetail').style.display = 'none';
     document.getElementById('studentResultsList').style.display = 'block';
 }
-
 
 
 
